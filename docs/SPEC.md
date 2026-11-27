@@ -1,6 +1,6 @@
 # bibcut — specification
 
-> Draft v0.2 (2026-10-23). Living document — update it together with design decisions.
+> Draft v0.3 (2026-11-27). Living document — update it together with design decisions.
 
 ## 1. Background
 
@@ -125,7 +125,7 @@ Each stage caches its output so later stages can be re-run without re-processing
 - ~~Number format~~ — answered by the sample footage (section 12).
 - ~~Does the GoPro LRV proxy share the exact timeline of its MP4?~~ — yes (section 12).
 - Heat structure: the results show six columns per rider and category, presumably rounds. Can a heat schedule be recovered, to cross-check participation intervals?
-- ~~OCR backend~~ — PP-OCRv5 English mobile, official ONNX, pinned (section 6, step 6). Earlier notes: PP-OCRv5 English mobile (official ONNX) was the working candidate (section 12); alternatives found: PP-OCRv6 tiny, PP-OCRv4 English, PARSeq via OnnxTR (96 MB, fixed 32×128 input). Constraint from section 9: run as ONNX through `onnxruntime` (the PaddleOCR and RapidOCR packages require OpenCV). Weight licenses are Apache-2.0 per model cards only; training-data terms are not stated.
+- ~~OCR backend~~ — PP-OCRv5 English mobile, official ONNX, pinned (section 6, step 6). The text detector of the default reader is PP-OCRv5 mobile det, also PaddlePaddle's official ONNX export, Apache-2.0 per its model card, pinned by SHA-256 (`weights.py`). Earlier notes: PP-OCRv5 English mobile (official ONNX) was the working candidate (section 12); alternatives found: PP-OCRv6 tiny, PP-OCRv4 English, PARSeq via OnnxTR (96 MB, fixed 32×128 input). Constraint from section 9: run as ONNX through `onnxruntime` (the PaddleOCR and RapidOCR packages require OpenCV). Weight licenses are Apache-2.0 per model cards only; training-data terms are not stated.
 - How to credit participation when racing riders' numbers are rarely visible from the camera (section 12, number reading)? Trackside footage answers it for M1; gallery footage remains open (a heat-based approach, M2).
 - Unlisted numbers: an incomplete start list turns a rider's strong unlisted reading into a wrong listed one (263 → 63). Show strong unlisted readings in the review, or warn about them, instead of dropping them?
 - Tracklets holding two riders (tracker identity switches, section 12): split a tracklet where its readings change (section 6, step 7), which M1 does not do yet.

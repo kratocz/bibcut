@@ -26,7 +26,7 @@ Riders in this video:
 
 ## Status
 
-It works end to end on real footage (milestone M1, October 2026). On a whole 7.8-minute trackside video, bibcut gave intervals to **23 of the 42 riders** whose numbers are legible in the footage (labelled blind, without bibcut's output), and **1 of the 24 riders it named was wrong**; details and caveats are in [docs/SPEC.md §12](docs/SPEC.md#12-sample-footage-xerace-2025-05-17). It needs a camera at track level: from a spectator gallery, racing riders are side-on and their numbers are rarely visible. Expect rough edges — this is pre-1.0 software.
+It works end to end on real footage (milestone M1, October 2026). On a whole 7.8-minute trackside video, bibcut gave intervals to **23 of the 42 riders** whose numbers are legible in the footage (labelled blind, without bibcut's output), and **1 of the 24 riders it named was wrong**. The text-box reader, the default since November 2026, found 24 of the 42 on the same video with 1 wrong of 25; details and caveats are in [docs/SPEC.md §12](docs/SPEC.md#12-sample-footage-xerace-2025-05-17). It needs a camera at track level: from a spectator gallery, racing riders are side-on and their numbers are rarely visible. Expect rough edges — this is pre-1.0 software.
 
 ## Install
 
@@ -93,6 +93,7 @@ Useful options:
 | `--start 120 --end 300` | process only part of the video (seconds) |
 | `--config bibcut.toml` | tune `merge_gap` (join appearances closer than this, default 2 s), `padding` (default 0.5 s) and `min_appearance` (default 1 s) |
 | `--min-votes 2.0` | how much evidence a number needs before it is credited; lower finds more riders and makes more mistakes |
+| `--min-mean-conf 0.5` | ignore a number whose readings are weak on average; drops most false single-digit numbers, but right ones too, so it is off by default |
 | `--reader bands` | read the whole torso in horizontal strips, as the M1 milestone did; the default finds lines of text on the torso first and reads each whole, which gave fewer wrong numbers and more right ones (SPEC §12) |
 | `--workdir DIR` | where intermediate results are cached (default `data/work/<video>`); re-runs with other options reuse them |
 | `--youtube-offset 95` | add seconds to the `youtube.txt` timestamps, for an upload that starts earlier or later |
@@ -113,7 +114,7 @@ flowchart LR
     M --> O[intervals.json/csv<br/>youtube.txt<br/>ffmpeg cuts]
 ```
 
-A rider's number is legible only now and then: too far, side-on, blurred, or too close to fit. So bibcut does not label frames, it labels *tracklets* — one person followed continuously. Every torso crop of a tracklet is read, the readings vote, and the winning number is credited for the tracklet's whole length:
+A rider's number is legible only now and then: too far, side-on, blurred, or too close to fit. So bibcut does not label frames, it labels *tracklets* — one person followed continuously. Every torso crop of a tracklet where the person is at least 100 px tall (`--min-height`) is read, the readings vote, and the winning number is credited for the tracklet's whole length:
 
 <p align="center">
   <img src="docs/media/reading.jpg" width="100%" alt="Six torso crops of one rider over time with their readings: 748 when far away, 218 twice at medium distance, 18 when partly cut off, nothing legible when too close, and 218 again close up; the vote over 123 crops gives 218 with 13.2 against 28 with 1.8, credited for the whole 24.6-second tracklet">

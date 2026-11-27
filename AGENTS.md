@@ -58,7 +58,7 @@ Pillow and matplotlib are not dependencies of the project. For exploration (cont
 
 ## Sample footage
 
-The development footage (SPEC §12) is read in place from an external disk and never copied into the repository. The local disk is tight: keep the whole working tree, including `data/` and `.venv`, under ~1 GiB, and check `du -sh` before extracting frames or caching stage output in bulk. Prefer the `.LRV` proxies for anything that does not need 4K.
+The development footage (SPEC §12) is read in place from an external disk and never copied into the repository. The Budapest 2026 footage is the exception: it sits in `data/2026 xErace Budapest - source/` (about 9 GB, gitignored, put there by its owner) and is read from there. The local disk is tight: keep the whole working tree, including `data/` and `.venv`, under ~1 GiB, and check `du -sh` before extracting frames or caching stage output in bulk. Prefer the `.LRV` proxies for anything that does not need 4K.
 
 ## Hard rules
 
