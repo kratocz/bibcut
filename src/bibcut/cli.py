@@ -80,13 +80,25 @@ def _identified(args: argparse.Namespace):
 
     startlist = load_startlist(args.startlist) if args.startlist else None
     tracklets_path, track_key = _tracked(args)
-    model = weights.ensure(weights.PPOCRV5_EN_REC)
+    recognizer = PPOCR(weights.ensure(weights.PPOCRV5_EN_REC))
+    # The band reader's key stays as it was, so existing read caches stay valid.
+    reader, reader_key = recognizer, {"weights": weights.PPOCRV5_EN_REC.sha256}
+    if args.reader == "boxes":
+        from bibcut.textbox import BoxReader
+
+        reader = BoxReader(weights.ensure(weights.PPOCRV5_MOBILE_DET), recognizer)
+        reader_key = {
+            **reader_key,
+            "reader": "boxes",
+            "detector": weights.PPOCRV5_MOBILE_DET.sha256,
+            **reader.params(),
+        }
     readings_path, _ = read_stage(
         args.video,
         _workdir(args),
         track_key,
-        PPOCR(model),
-        {"weights": weights.PPOCRV5_EN_REC.sha256},
+        reader,
+        reader_key,
         sample_fps=args.sample_fps,
         start=args.start,
         end=args.end,
@@ -174,6 +186,12 @@ def _add_tracking_args(p: argparse.ArgumentParser) -> None:
 def _add_identify_args(p: argparse.ArgumentParser) -> None:
     p.add_argument("--startlist", type=Path, help="CSV with number,name; restricts readings")
     p.add_argument("--min-height", type=int, default=100, help="person height in px to read")
+    p.add_argument(
+        "--reader",
+        choices=("bands", "boxes"),
+        default="bands",
+        help="read the torso in horizontal bands, or only text boxes a text detector finds",
+    )
     p.add_argument(
         "--min-votes", type=float, default=2.0, help="summed confidence to credit a number"
     )

@@ -46,6 +46,21 @@ PPOCRV5_EN_REC = Weights(
 )
 
 
+PPOCRV5_MOBILE_DET = Weights(
+    name="PP-OCRv5_mobile_det",
+    url=(
+        "https://huggingface.co/PaddlePaddle/PP-OCRv5_mobile_det_onnx/resolve/"
+        "e6f4fa85f00e168c862bc462aebca69eef9b3d3d/inference.onnx"
+    ),
+    sha256="a431985659dc921974177a95adcfbb90fd9e51989a5e04d70d0b75f597b6e61d",
+    license="Apache-2.0",
+    source=(
+        "Official PaddlePaddle ONNX export of the PP-OCRv5 mobile text detector (DB); "
+        "license per its model card, training data terms not stated (SPEC §9)."
+    ),
+)
+
+
 def models_dir() -> Path:
     """`$BIBCUT_MODELS_DIR`, else the user cache — independent of the working directory."""
     env = os.environ.get("BIBCUT_MODELS_DIR")

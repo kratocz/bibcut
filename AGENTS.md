@@ -47,6 +47,7 @@ Pillow and matplotlib are not dependencies of the project. For exploration (cont
 - `src/bibcut/track.py` — own ByteTrack-style tracker on real time (PTS), numpy only
 - `src/bibcut/crop.py` — torso band of a person box, pixel crops of normalized boxes
 - `src/bibcut/ocr.py` — PP-OCRv5 start-number recognizer: horizontal bands, digit-only CTC, numpy resize matching Pillow's bilinear
+- `src/bibcut/textbox.py` — optional reader (`--reader boxes`): PP-OCRv5 text detector finds text lines in the torso crop, each read whole by the recognizer; numpy post-processing
 - `src/bibcut/identify.py` — start list loading and confidence-weighted voting per tracklet
 - `src/bibcut/pipeline.py` — cached stages: `detect_stage` → `detect/detections.json`, `track_stage` → `track/tracklets.json`, `read_stage` → `read/readings.json` (full-resolution crops of tracked detections)
 - `src/bibcut/timeline.py` — per-rider appearances from identified tracklets (merge gap, minimum appearance, padding) and the unresolved list

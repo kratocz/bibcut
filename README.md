@@ -93,6 +93,7 @@ Useful options:
 | `--start 120 --end 300` | process only part of the video (seconds) |
 | `--config bibcut.toml` | tune `merge_gap` (join appearances closer than this, default 2 s), `padding` (default 0.5 s) and `min_appearance` (default 1 s) |
 | `--min-votes 2.0` | how much evidence a number needs before it is credited; lower finds more riders and makes more mistakes |
+| `--reader boxes` | find lines of text on the torso first and read each whole; on Budapest 2026 footage it gave fewer wrong numbers and more right ones than the default bands (SPEC §12); re-reads the video once |
 | `--workdir DIR` | where intermediate results are cached (default `data/work/<video>`); re-runs with other options reuse them |
 | `--youtube-offset 95` | add seconds to the `youtube.txt` timestamps, for an upload that starts earlier or later |
 | `--hwaccel none` | decode and encode in software (e.g. off macOS or for debugging) |
