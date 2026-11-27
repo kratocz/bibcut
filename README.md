@@ -40,7 +40,7 @@ uv sync
 uv run bibcut --help
 ```
 
-On first use bibcut downloads two models (~130 MB) to `~/.cache/bibcut/models` (override with `BIBCUT_MODELS_DIR`) and checks each against a pinned SHA-256. Everything runs locally on the CPU; on macOS, video decoding and encoding use the hardware media engine (VideoToolbox) automatically.
+On first use bibcut downloads three models (~130 MB) to `~/.cache/bibcut/models` (override with `BIBCUT_MODELS_DIR`) and checks each against a pinned SHA-256. Everything runs locally on the CPU; on macOS, video decoding and encoding use the hardware media engine (VideoToolbox) automatically.
 
 ## Usage
 
@@ -93,7 +93,7 @@ Useful options:
 | `--start 120 --end 300` | process only part of the video (seconds) |
 | `--config bibcut.toml` | tune `merge_gap` (join appearances closer than this, default 2 s), `padding` (default 0.5 s) and `min_appearance` (default 1 s) |
 | `--min-votes 2.0` | how much evidence a number needs before it is credited; lower finds more riders and makes more mistakes |
-| `--reader boxes` | find lines of text on the torso first and read each whole; on Budapest 2026 footage it gave fewer wrong numbers and more right ones than the default bands (SPEC §12); re-reads the video once |
+| `--reader bands` | read the whole torso in horizontal strips, as the M1 milestone did; the default finds lines of text on the torso first and reads each whole, which gave fewer wrong numbers and more right ones (SPEC §12) |
 | `--workdir DIR` | where intermediate results are cached (default `data/work/<video>`); re-runs with other options reuse them |
 | `--youtube-offset 95` | add seconds to the `youtube.txt` timestamps, for an upload that starts earlier or later |
 | `--hwaccel none` | decode and encode in software (e.g. off macOS or for debugging) |
@@ -152,4 +152,4 @@ Pull requests are welcome too. Before sending one:
 
 [MIT](LICENSE) © 2026 Petr Kratochvil
 
-bibcut downloads model weights, it does not ship them: RF-DETR Small (Apache-2.0; a third-party ONNX export of Roboflow's model) and PaddlePaddle's PP-OCRv5 English recognizer (Apache-2.0). ffmpeg is called as an external program.
+bibcut downloads model weights, it does not ship them: RF-DETR Small (Apache-2.0; a third-party ONNX export of Roboflow's model) and PaddlePaddle's PP-OCRv5 text detector and English recognizer (Apache-2.0). ffmpeg is called as an external program.

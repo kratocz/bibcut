@@ -189,8 +189,9 @@ def _add_identify_args(p: argparse.ArgumentParser) -> None:
     p.add_argument(
         "--reader",
         choices=("bands", "boxes"),
-        default="bands",
-        help="read the torso in horizontal bands, or only text boxes a text detector finds",
+        default="boxes",
+        help="read only text lines a text detector finds (default), or the whole torso in "
+        "horizontal bands (the M1 reader)",
     )
     p.add_argument(
         "--min-votes", type=float, default=2.0, help="summed confidence to credit a number"
