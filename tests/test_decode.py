@@ -75,3 +75,28 @@ def test_proxy_for_gopro_names(tmp_path: Path, video: str, proxy: str) -> None:
 def test_proxy_for_other_names(tmp_path: Path) -> None:
     (tmp_path / "race.mp4").touch()
     assert proxy_for(tmp_path / "race.mp4") is None
+
+
+def _stamps(lines: list[str]) -> list[object]:
+    import io
+    import queue
+
+    from bibcut.decode import _read_stderr
+
+    stamps: queue.Queue[object] = queue.Queue()
+    _read_stderr(io.BytesIO("".join(f"{line}\n" for line in lines).encode()), stamps, [])
+    return [stamps.get() for _ in range(stamps.qsize())]
+
+
+def test_stamp_survives_a_decoder_warning_glued_to_its_line() -> None:
+    # Seen on h264 trackside footage: a two-part decoder warning got the showinfo line in
+    # between its parts, so the line lost its "[Parsed_showinfo…]" prefix.
+    from bibcut.decode import _DONE
+
+    lines = [
+        "[Parsed_showinfo_3 @ 0x1] n:   0 pts:      0 pts_time:0       duration: 1",
+        "[h264 @ 0x2] Late SEIn:   1 pts:   4500 pts_time:0.05    duration: 1 fmt:rgb24",
+        " is not implemented. Update your FFmpeg version to the newest one from Git.",
+        "[Parsed_showinfo_3 @ 0x1] n:   2 pts:   9000 pts_time:0.1     duration: 1",
+    ]
+    assert _stamps(lines) == [(0, 0.0), (1, 0.05), (2, 0.1), _DONE]

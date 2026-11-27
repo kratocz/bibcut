@@ -22,7 +22,11 @@ import numpy as np
 from bibcut.models import Frame
 from bibcut.probe import probe
 
-_SHOWINFO = re.compile(r"Parsed_showinfo.*\bpts_time:\s*(-?[\d.]+)")
+# The frame's own fields, not the "[Parsed_showinfo…]" prefix: a decoder warning printed in two
+# parts can land on either side of a showinfo line and take the prefix with it (seen with
+# "Late SEI" on h264 trackside footage).
+# No \b before "n:": the glued warning can end in a letter ("Late SEIn:   1 pts:…").
+_SHOWINFO = re.compile(r"n:\s*(\d+)\s+pts:\s*\S+\s+pts_time:\s*(-?[\d.]+)")
 _GOPRO = re.compile(r"G[XH](\d{2})(\d{4})", re.IGNORECASE)
 # Half a millisecond of slack so a frame exactly on a grid line is not pushed into the previous
 # interval by floating-point rounding.
@@ -92,11 +96,15 @@ def iter_frames(
             buf = proc.stdout.read(frame_bytes)
             if len(buf) < frame_bytes:
                 break
-            pts = stamps.get()
-            if pts is _DONE:
+            stamp = stamps.get()
+            if stamp is _DONE:
                 raise RuntimeError(f"ffmpeg wrote a frame without a timestamp: {video}")
+            n, pts = stamp  # type: ignore[misc]
+            if n != index:
+                # A lost stamp would shift every later frame's time; stop instead.
+                raise RuntimeError(f"{video}: timestamp of frame {index} not found (got {n})")
             image = np.frombuffer(buf, np.uint8).reshape(height, width, 3)
-            yield Frame(index=index, pts=float(pts), image=image)  # type: ignore[arg-type]
+            yield Frame(index=index, pts=pts, image=image)
             index += 1
         if proc.wait() != 0:
             tail = "\n".join(log[-10:])
@@ -123,7 +131,7 @@ def _read_stderr(stream, stamps: queue.Queue[object], log: list[str]) -> None:
         line = raw.decode(errors="replace").rstrip()
         m = _SHOWINFO.search(line)
         if m:
-            stamps.put(float(m[1]))
+            stamps.put((int(m[1]), float(m[2])))
         elif line:
             log.append(line)
     stamps.put(_DONE)
