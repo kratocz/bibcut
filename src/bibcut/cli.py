@@ -98,7 +98,13 @@ def _identified(args: argparse.Namespace):
     valid = set(startlist) if startlist is not None else None
     tracklets = load_tracklets(tracklets_path)
     identities = {
-        t.id: vote(t.id, crops.get(t.id, []), valid=valid, min_votes=args.min_votes)
+        t.id: vote(
+            t.id,
+            crops.get(t.id, []),
+            valid=valid,
+            min_votes=args.min_votes,
+            min_mean_confidence=args.min_mean_conf,
+        )
         for t in tracklets
     }
     return tracklets, crops, identities, startlist
@@ -170,6 +176,13 @@ def _add_identify_args(p: argparse.ArgumentParser) -> None:
     p.add_argument("--min-height", type=int, default=100, help="person height in px to read")
     p.add_argument(
         "--min-votes", type=float, default=2.0, help="summed confidence to credit a number"
+    )
+    p.add_argument(
+        "--min-mean-conf",
+        type=float,
+        metavar="CONF",
+        help="ignore a number whose votes average below CONF; withholds most single-digit "
+        "credits, right ones too (off by default)",
     )
 
 

@@ -36,3 +36,17 @@ def test_startlist_needs_numbers(tmp_path: Path) -> None:
     path.write_text("name\nRider\n", encoding="utf-8")
     with pytest.raises(ValueError, match="number"):
         load_startlist(path)
+
+
+def test_min_mean_confidence_drops_a_number_won_on_weak_readings() -> None:
+    weak = [[("1", 0.3)]] * 15  # 4.5 votes, mean 0.3
+    strong = [[("141", 0.8)]] * 4  # 3.2 votes, mean 0.8
+    valid = {"1", "141"}
+    assert vote(1, weak + strong, valid=valid).number == "1"
+    assert vote(1, weak, valid=valid, min_mean_confidence=0.5).number is None
+    assert vote(1, weak + strong, valid=valid, min_mean_confidence=0.5).number == "141"
+
+
+def test_min_mean_confidence_keeps_clear_readings() -> None:
+    crops = [[("1", 0.9)], [("1", 0.8)], [("1", 0.7)]]
+    assert vote(1, crops, valid={"1"}, min_mean_confidence=0.5).number == "1"
